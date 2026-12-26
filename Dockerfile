@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # ---- build: resolve dependencies into a self-contained venv ----------------
-FROM ghcr.io/astral-sh/uv:python3.14-bookworm-slim AS build
+FROM ghcr.io/astral-sh/uv:python3.15-trixie-slim AS build
 
 ENV UV_COMPILE_BYTECODE=1 \
     UV_LINK_MODE=copy \
@@ -18,7 +18,7 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 
 # ---- runtime ---------------------------------------------------------------
 # Same base the uv image is built on, so the venv's interpreter matches.
-FROM python:3.14-slim-bookworm AS runtime
+FROM python:3.15-slim-trixie AS runtime
 
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
