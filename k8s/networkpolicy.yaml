@@ -24,10 +24,6 @@ spec:
     matchLabels:
       app: usd489-calendar
 
-  # Ingress only. Egress is left alone on purpose: a refresh has to reach
-  # usd489.com and the Thrillshare CDN, whose addresses change, and vanilla
-  # NetworkPolicy cannot match hostnames -- so locking egress down would mean
-  # allowing 443 to everything anyway, for no real gain.
   policyTypes:
     - Ingress
 
@@ -56,3 +52,43 @@ spec:
       ports:
         - port: http # the container's named port, 8489
           protocol: TCP
+---
+# Keeps the app, which is public, off the LAN and the rest of the cluster. A
+# refresh has to reach usd489.com and the Thrillshare CDN; their addresses
+# change and NetworkPolicy can't match hostnames, so any public address is
+# allowed.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: usd489-calendar-egress
+spec:
+  podSelector:
+    matchLabels:
+      app: usd489-calendar
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+          namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+      ports:
+        - port: 53
+          protocol: UDP
+        - port: 53
+          protocol: TCP
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              - 10.0.0.0/8
+              - 100.64.0.0/10
+              - 169.254.0.0/16
+              - 172.16.0.0/12
+              - 192.168.0.0/16
+      ports:
+        - port: 80
+        - port: 443
