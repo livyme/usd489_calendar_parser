@@ -47,8 +47,12 @@ spec:
             matchLabels:
               kubernetes.io/metadata.name: k-cloudflare
           podSelector:
-            matchLabels:
-              app: tunnel-talos
+            matchExpressions:
+              - key: app
+                operator: In
+                values:
+                  - tunnel-talos
+                  - tunnel-talos-personal
       ports:
         - port: http # the container's named port, 8489
           protocol: TCP
